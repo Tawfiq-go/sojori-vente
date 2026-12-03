@@ -147,9 +147,15 @@ export function limiteur(max: number, fenetreMs = 60_000, maintenant: () => numb
 }
 
 /** Les erreurs que le panneau sait dire (codes stables de srv-services, relayés par srv-site), sinon le message générique. */
-export const ERREURS = ['CRENEAU_COMPLET', 'CRENEAU_INDISPONIBLE', 'STOCK_INSUFFISANT', 'HORS_PORTEE', 'CATALOGUE_EXTERNE', 'PROMOTION_INDISPONIBLE', 'TROP_DE_COMMANDES', 'VALIDATION', 'EMAIL_INVALIDE', 'paiement_indisponible', 'landing_non_servie', 'EVENEMENT_FERME', 'EVENEMENT_PASSE', 'EVENEMENT_SEUL', 'MODE_PAIEMENT_REFUSE', 'SUR_PLACE_PLAFOND', 'DATE_EVENEMENT_INVALIDE', 'EVENEMENT_UNE_DATE'] as const
+export const ERREURS = ['CRENEAU_COMPLET', 'CRENEAU_INDISPONIBLE', 'STOCK_INSUFFISANT', 'HORS_PORTEE', 'CATALOGUE_EXTERNE', 'PROMOTION_INDISPONIBLE', 'TROP_DE_COMMANDES', 'VALIDATION', 'EMAIL_INVALIDE', 'paiement_indisponible', 'landing_non_servie', 'EVENEMENT_FERME', 'EVENEMENT_PASSE', 'EVENEMENT_SEUL', 'MODE_PAIEMENT_REFUSE', 'SUR_PLACE_PLAFOND', 'DATE_EVENEMENT_INVALIDE', 'EVENEMENT_UNE_DATE', 'COMMANDE_A_VALIDER'] as const
 export type CodeErreur = (typeof ERREURS)[number]
 export const codeErreur = (v: unknown): CodeErreur | 'autre' => ((ERREURS as readonly string[]).includes(v as string) ? (v as CodeErreur) : 'autre')
+
+/**
+ * Fiche Service (N4) : la commande attend l'ACCORD du prestataire (service d'un partenaire, prestation « sur demande ») ; rien n'est
+ * payable avant. La page le dit et n'ouvre aucun paiement : le lien arrive après l'accord.
+ */
+export const attenteAccord = (c: { statut?: string; attenteAccord?: boolean } | null | undefined): boolean => c?.statut === 'a_valider' || c?.attenteAccord === true
 
 /** Un lien de paiement n'est ouvert que s'il est en https (jamais un `javascript:` ni un schéma imprévu). */
 export const lienOuvrable = (v: unknown): v is string => typeof v === 'string' && /^https:\/\/[^\s]+$/i.test(v)

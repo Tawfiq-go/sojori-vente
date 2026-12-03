@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, before, beforeEach, describe, it } from 'node:test'
-import { dateLongue, indicationCalendrier, joursDuMois, moisVoisin, paiementDuLien, quandAffiche, titreAffiche, adresseRetour, cleCommande, codeErreur, commandeAllumee, corpsFormules, dateCourte, dateDuLien, dateEvenement, datesAChoisir, encoreRetenue, geste, ipDuVisiteur, lienOuvrable, limiteur, lireCommandeGardee, montantMad, panneauApercu, panneauCommande, premiereDateLibre, quandPeriodique, raisonFermee, relayer, retourBanque, totalFormules } from '../../lib/site/commande.ts'
+import { dateLongue, indicationCalendrier, joursDuMois, moisVoisin, paiementDuLien, quandAffiche, titreAffiche, adresseRetour, attenteAccord, cleCommande, codeErreur, commandeAllumee, corpsFormules, dateCourte, dateDuLien, dateEvenement, datesAChoisir, encoreRetenue, geste, ipDuVisiteur, lienOuvrable, limiteur, lireCommandeGardee, montantMad, panneauApercu, panneauCommande, premiereDateLibre, quandPeriodique, raisonFermee, relayer, retourBanque, totalFormules } from '../../lib/site/commande.ts'
 
 const ID = 'ab'.repeat(12)
 const prestationEnCours = { etat: 'en_cours', service: { forme: 'prestation' }, serviceLu: { commandable: true } }
@@ -335,5 +335,16 @@ describe('mise en page bohème : textes et calendrier', () => {
     assert.deepEqual(titreAffiche(' BOHO  Sunday Brunch '), { grand: 'BOHO', ecriture: 'Sunday Brunch' })
     assert.deepEqual(titreAffiche('Brunch'), { grand: 'Brunch', ecriture: '' })
     assert.equal(dateLongue('2026-13-99', 'fr'), '')
+  })
+})
+
+describe('N4 : une demande qui attend l’accord du prestataire', () => {
+  it('se reconnaît au statut « a_valider » ou au drapeau du serveur ; le refus du lien a son propre texte', () => {
+    assert.equal(attenteAccord({ statut: 'a_valider' }), true)
+    assert.equal(attenteAccord({ statut: 'en_attente_paiement', attenteAccord: true }), true)
+    assert.equal(attenteAccord({ statut: 'en_attente_paiement', attenteAccord: false }), false)
+    assert.equal(attenteAccord({ statut: 'validee' }), false)
+    assert.equal(attenteAccord(null), false)
+    assert.equal(codeErreur('COMMANDE_A_VALIDER'), 'COMMANDE_A_VALIDER')
   })
 })

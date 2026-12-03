@@ -6,14 +6,14 @@
  * y applique la remise de la landing. Le paiement s'ouvre sur le lien que srv-site rend (https seulement). Voir lib/site/commande.ts.
  */
 import { type FormEvent, useEffect, useState } from 'react'
-import { adresseRetour, cleCommande, codeErreur, corpsFormules, dateDuLien, dateEvenement, encoreRetenue, lienOuvrable, lireCommandeGardee, montantMad, paiementDuLien, premiereDateLibre, retourBanque, totalFormules } from '@/lib/site/commande'
+import { adresseRetour, attenteAccord, cleCommande, codeErreur, corpsFormules, dateDuLien, dateEvenement, encoreRetenue, lienOuvrable, lireCommandeGardee, montantMad, paiementDuLien, premiereDateLibre, retourBanque, totalFormules } from '@/lib/site/commande'
 import { mot } from '@/lib/site/texte'
 import type { Langue } from '@/lib/site/types'
 import { CalendrierDates } from './miseEnPage/CalendrierDates'
 
 type Creneau = { debut: string; fin?: string; restant: number | null; disponible: boolean }
 /** `jeton` : la preuve, rendue à la création, que cette commande est la nôtre ; le paiement l'exige (jamais l'identifiant seul). */
-type Commande = { commandeId: string; numero: string; totalCentimes: number; devise: string; retenueJusquA: string | null; jeton: string; statut?: string }
+type Commande = { commandeId: string; numero: string; totalCentimes: number; devise: string; retenueJusquA: string | null; jeton: string; statut?: string; attenteAccord?: boolean }
 
 type Props = {
   slug: string
@@ -253,7 +253,11 @@ export function CommandeLanding({ slug, pageId, langue, prixCentimes: prixPrinci
         <p className="offre__commande-total">
           {mot('cmdTotal', langue)} : <strong>{montantMad(commande.totalCentimes, commande.devise, langue)}</strong>
         </p>
-        {commande.statut === 'validee' ? (
+        {attenteAccord(commande) ? (
+          <p role="status" data-commande="attente-accord">
+            {mot('cmdAttenteAccord', langue)}
+          </p>
+        ) : commande.statut === 'validee' ? (
           <p data-commande="sur-place">{mot('cmdSurPlaceConfirme', langue)}</p>
         ) : (
           retour !== 'ok' &&
@@ -268,7 +272,7 @@ export function CommandeLanding({ slug, pageId, langue, prixCentimes: prixPrinci
             {erreur}
           </p>
         )}
-        {commande.statut !== 'validee' && retour !== 'ok' && (
+        {commande.statut !== 'validee' && !attenteAccord(commande) && retour !== 'ok' && (
           <button type="button" className="bouton" onClick={payer} disabled={occupe}>
             {occupe ? mot('cmdEnCours', langue) : mot(retour === 'fail' ? 'cmdReessayer' : 'cmdPayer', langue)}
           </button>
