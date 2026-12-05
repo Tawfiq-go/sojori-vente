@@ -48,7 +48,9 @@ export default function BookingRecapCard({
       <div className={styles.listingInfo}>
         {listing.imageUrl && (
           <div className={styles.image}>
+            {/* `unoptimized` : le navigateur lit la photo à sa source, d'où qu'elle vienne, sans passer par notre relais. */}
             <Image
+              unoptimized
               src={listing.imageUrl}
               alt={listing.title}
               width={120}
