@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { PREFIXES_PUBLICS, SEAU } from './lib/images/relais';
 
 const nextConfig: NextConfig = {
   typescript: {
@@ -25,22 +26,18 @@ const nextConfig: NextConfig = {
 
   // Image optimization
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'sojori.s3.eu-west-3.amazonaws.com',
-        pathname: '/MS/images/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'storage.googleapis.com',
-        pathname: '/seraphic-vertex-474520-b8-listings-images/**',
-      },
-    ],
+    // L'optimiseur (`/_next/image`) est lui aussi un relais : mêmes dossiers publics que `/api/image-proxy`, rien d'autre.
+    remotePatterns: PREFIXES_PUBLICS.map((prefixe) => ({
+      protocol: 'https' as const,
+      hostname: 'storage.googleapis.com',
+      pathname: `/${SEAU}/${prefixe}**`,
+      search: '',
+    })),
+    maximumRedirects: 0,
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
+    minimumCacheTTL: 60 * 60, // 1 h : une image retirée ne reste pas des semaines en cache
   },
 
   // Compression
